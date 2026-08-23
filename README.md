@@ -31,8 +31,10 @@ Dashboard simples para acompanhar o estoque de peças automotivas. O projeto usa
 - `cadastro.html`: formulário de cadastro;
 - `produtos.html`: listagem, edição, venda e exclusão;
 - `database/sprint1.sql`: alterações da Sprint 1;
-- `src/app.ts`: cálculos e atualização da tela;
+- `src/dashboard.ts`: cálculos e atualização dos números;
+- `src/cadastro.ts`: envio do formulário de cadastro;
+- `src/produtos.ts`: listagem, edição, venda e exclusão;
 - `src/types.ts`: tipo dos dados da API;
 - `src/css/style.css`: estilos do projeto;
-- `dist/app.js`: JavaScript compilado.
+- `dist/`: arquivos JavaScript compilados.
 - `uploads/`: fotos enviadas pelo cadastro.

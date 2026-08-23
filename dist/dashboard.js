@@ -3,14 +3,25 @@
 async function carregarResumo() {
     const mensagem = document.getElementById('mensagem-dashboard');
     try {
-        const resposta = await fetch('api.php?recurso=resumo');
-        if (!resposta.ok)
+        const [respostaResumo, respostaProdutos] = await Promise.all([
+            fetch('api.php?recurso=resumo'),
+            fetch('api.php')
+        ]);
+        if (!respostaResumo.ok || !respostaProdutos.ok)
             throw new Error();
-        const resumo = await resposta.json();
-        preencherTexto('total-produtos', resumo.total_produtos);
-        preencherTexto('total-unidades', resumo.total_unidades);
+        const resumo = await respostaResumo.json();
+        const produtos = await respostaProdutos.json();
+        // Calcula os números diretamente do array usando reduce
+        const totalUnidades = produtos.reduce((total, produto) => {
+            return total + Number(produto.estoque);
+        }, 0);
+        const valorEstoque = produtos.reduce((total, produto) => {
+            return total + Number(produto.valor_estoque);
+        }, 0);
+        preencherTexto('total-produtos', produtos.length.toString());
+        preencherTexto('total-unidades', totalUnidades.toString());
         preencherTexto('unidades-vendidas', resumo.unidades_vendidas.toString());
-        preencherTexto('valor-estoque', formatarValorDashboard(Number(resumo.valor_estoque)));
+        preencherTexto('valor-estoque', formatarValorDashboard(valorEstoque));
         if (mensagem) {
             mensagem.className = Number(resumo.estoque_baixo) > 0 ? 'alert alert-warning' : 'alert alert-success';
             mensagem.textContent = `${resumo.estoque_baixo} peça(s) com estoque baixo.`;
