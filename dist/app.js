@@ -1,39 +1,25 @@
 "use strict";
-// Busca os produtos na API PHP
+let produtosAtuais = [];
+// Busca os produtos na API
 async function carregarDashboard() {
     try {
         const resposta = await fetch('api.php');
-        if (!resposta.ok) {
-            throw new Error(`Erro na requisição: ${resposta.status}`);
-        }
-        const produtos = await resposta.json();
-        atualizarCards(produtos);
-        exibirTabela(produtos);
-        mostrarAlerta(produtos);
+        if (!resposta.ok)
+            throw new Error('Erro ao carregar produtos.');
+        produtosAtuais = await resposta.json();
+        atualizarCards(produtosAtuais);
+        exibirTabela(produtosAtuais);
+        mostrarAlertaEstoque(produtosAtuais);
     }
     catch (erro) {
-        console.error('Erro ao carregar produtos:', erro);
-        const alerta = document.getElementById('alerta-estoque');
-        if (alerta) {
-            alerta.className = 'alert alert-danger';
-            alerta.textContent = 'Não foi possível carregar os produtos.';
-        }
+        mostrarMensagem('Não foi possível carregar os produtos.', 'danger');
     }
 }
-// Calcula os números e atualiza os cards
+// Calcula os números dos cards
 function atualizarCards(produtos) {
     const elTotal = document.getElementById('card-total-produtos');
     const elValor = document.getElementById('card-valor-estoque');
     const elBaixo = document.getElementById('card-estoque-baixo');
-    if (produtos.length === 0) {
-        if (elTotal)
-            elTotal.textContent = '0';
-        if (elValor)
-            elValor.textContent = formatarMoeda(0);
-        if (elBaixo)
-            elBaixo.textContent = '0';
-        return;
-    }
     const valorTotal = produtos.reduce((total, produto) => {
         return total + Number(produto.valor_estoque);
     }, 0);
@@ -45,59 +31,127 @@ function atualizarCards(produtos) {
     if (elBaixo)
         elBaixo.textContent = produtosBaixos.length.toString();
 }
-// Mostra um aviso sobre a situação do estoque
-function mostrarAlerta(produtos) {
-    const alerta = document.getElementById('alerta-estoque');
-    if (!alerta)
-        return;
+// Mostra o aviso de estoque baixo
+function mostrarAlertaEstoque(produtos) {
     if (produtos.length === 0) {
-        alerta.className = 'alert alert-secondary';
-        alerta.textContent = 'Nenhum produto cadastrado.';
+        mostrarMensagem('Nenhum produto cadastrado.', 'secondary');
         return;
     }
-    const produtosBaixos = produtos.filter((produto) => produto.estoque <= 10);
-    if (produtosBaixos.length === 0) {
-        alerta.className = 'alert alert-success';
-        alerta.textContent = 'Todos os produtos estão com estoque normal.';
-    }
-    else {
-        alerta.className = 'alert alert-warning';
-        alerta.textContent = `${produtosBaixos.length} produto(s) com estoque baixo.`;
-    }
+    const totalBaixos = produtos.filter((produto) => produto.estoque <= 10).length;
+    const texto = totalBaixos > 0
+        ? `${totalBaixos} produto(s) com estoque baixo.`
+        : 'Todos os produtos estão com estoque normal.';
+    mostrarMensagem(texto, totalBaixos > 0 ? 'warning' : 'success');
 }
-// Preenche a tabela com os produtos
+// Preenche a tabela
 function exibirTabela(produtos) {
     const tbody = document.getElementById('tabela-produtos-body');
     if (!tbody)
         return;
     tbody.innerHTML = '';
     if (produtos.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Nenhum produto cadastrado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4">Nenhum produto cadastrado.</td></tr>';
         return;
     }
     produtos.forEach((produto) => {
-        const estoqueBaixo = produto.estoque <= 10;
-        const situacao = estoqueBaixo ? 'Estoque baixo' : 'Estoque normal';
-        const classeSituacao = estoqueBaixo ? 'text-danger' : 'text-success';
         const linha = document.createElement('tr');
+        const foto = produto.imagem
+            ? `<img src="${produto.imagem}" alt="${produto.produto}" class="foto-produto">`
+            : '<span class="sem-foto">Sem foto</span>';
         linha.innerHTML = `
-            <td>#${produto.produto_id}</td>
+            <td>${foto}</td>
             <td><strong>${produto.produto}</strong></td>
             <td>${produto.categoria}</td>
-            <td>${produto.subcategoria}</td>
             <td>${formatarMoeda(Number(produto.preco))}</td>
-            <td>${produto.estoque} un.</td>
-            <td class="${classeSituacao}"><strong>${situacao}</strong></td>
+            <td>${produto.estoque}</td>
+            <td>${formatarMoeda(Number(produto.valor_estoque))}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="editarProduto(${produto.produto_id})">Editar</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="excluirProduto(${produto.produto_id})">Excluir</button>
+            </td>
         `;
         tbody.appendChild(linha);
     });
 }
+// Coloca os dados do produto no formulário
+function editarProduto(id) {
+    const produto = produtosAtuais.find((item) => item.produto_id === id);
+    if (!produto)
+        return;
+    preencherCampo('produto-id', produto.produto_id.toString());
+    preencherCampo('nome', produto.produto);
+    preencherCampo('subcategoria-id', produto.subcategoria_id.toString());
+    preencherCampo('preco', produto.preco);
+    preencherCampo('estoque', produto.estoque.toString());
+    preencherCampo('descricao', produto.descricao ?? '');
+    const titulo = document.getElementById('titulo-formulario');
+    const botao = document.getElementById('botao-salvar');
+    if (titulo)
+        titulo.textContent = 'Editar produto';
+    if (botao)
+        botao.textContent = 'Salvar alterações';
+    document.getElementById('formulario-produto')?.scrollIntoView({ behavior: 'smooth' });
+}
+// Limpa os campos para um cadastro novo
+function limparFormulario() {
+    const formulario = document.getElementById('formulario-produto');
+    formulario?.reset();
+    preencherCampo('produto-id', '');
+    const titulo = document.getElementById('titulo-formulario');
+    const botao = document.getElementById('botao-salvar');
+    if (titulo)
+        titulo.textContent = 'Cadastrar produto';
+    if (botao)
+        botao.textContent = 'Cadastrar';
+}
+// Desativa o produto depois da confirmação
+async function excluirProduto(id) {
+    if (!confirm('Deseja realmente excluir este produto?'))
+        return;
+    const dados = new FormData();
+    dados.append('acao', 'excluir');
+    dados.append('id', id.toString());
+    await enviarFormulario(dados);
+}
+// Envia o formulário para o PHP
+async function enviarFormulario(dados) {
+    try {
+        const resposta = await fetch('api.php', { method: 'POST', body: dados });
+        const resultado = await resposta.json();
+        if (!resposta.ok)
+            throw new Error(resultado.error ?? 'Não foi possível salvar.');
+        mostrarMensagem(resultado.message ?? 'Operação concluída.', 'success');
+        limparFormulario();
+        await carregarDashboard();
+    }
+    catch (erro) {
+        const mensagem = erro instanceof Error ? erro.message : 'Erro inesperado.';
+        mostrarMensagem(mensagem, 'danger');
+    }
+}
+function preencherCampo(id, valor) {
+    const campo = document.getElementById(id);
+    if (campo)
+        campo.value = valor;
+}
+function mostrarMensagem(texto, tipo) {
+    const alerta = document.getElementById('mensagem-sistema');
+    if (alerta) {
+        alerta.className = `alert alert-${tipo}`;
+        alerta.textContent = texto;
+    }
+}
 function formatarMoeda(valor) {
-    return valor.toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-    });
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 document.addEventListener('DOMContentLoaded', () => {
+    const formulario = document.getElementById('formulario-produto');
+    formulario?.addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        const dados = new FormData(formulario);
+        const id = dados.get('id')?.toString();
+        dados.append('acao', id ? 'editar' : 'cadastrar');
+        await enviarFormulario(dados);
+    });
     carregarDashboard();
 });
