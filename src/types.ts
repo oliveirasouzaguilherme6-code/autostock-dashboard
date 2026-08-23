@@ -1,17 +1,10 @@
-/**
- * ====================================================================
- * DEFINIÇÃO DE TIPOS (TypeScript)
- * ====================================================================
- * O TypeScript nos permite definir a estrutura ("contrato") dos dados
- * que a API PHP retorna. Isso traz segurança ao código e ajuda o editor
- * a autocompletar os campos.
- */
-
-// Type que representa o formato de um Produto vindo do banco de dados/API PHP
+/** Tipo que representa um produto recebido da API. */
 type Produto = {
     produto_id: number;
     produto: string;
-    preco: number;
+    preco: string;
     estoque: number;
+    subcategoria: string;
     categoria: string;
+    valor_estoque: string;
 };

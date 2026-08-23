@@ -1,102 +1,103 @@
 "use strict";
-// ====================================================================
-// PASSO 1: FUNÇÃO PARA BUSCAR OS DADOS DO SERVIDOR (API PHP)
-// ====================================================================
+// Busca os produtos na API PHP
 async function carregarDashboard() {
     try {
-        // Faz a requisição HTTP GET para o arquivo api.php
         const resposta = await fetch('api.php');
-        // Se o servidor retornar um erro (ex: status 404 ou 500)
         if (!resposta.ok) {
-            throw new Error(`Erro na requisição: Status ${resposta.status}`);
+            throw new Error(`Erro na requisição: ${resposta.status}`);
         }
-        // Converte a resposta recebida em um array de objetos do tipo Produto
         const produtos = await resposta.json();
-        // Atualiza a tela enviando os produtos para os Cards e para a Tabela
         atualizarCards(produtos);
         exibirTabela(produtos);
+        mostrarAlerta(produtos);
     }
     catch (erro) {
-        console.error('Falha ao carregar produtos:', erro);
-        alert('Erro ao carregar os dados da API PHP. Verifique o console.');
+        console.error('Erro ao carregar produtos:', erro);
+        const alerta = document.getElementById('alerta-estoque');
+        if (alerta) {
+            alerta.className = 'alert alert-danger';
+            alerta.textContent = 'Não foi possível carregar os produtos.';
+        }
     }
 }
-// ====================================================================
-// PASSO 2: FUNÇÃO PARA CALCULAR AS ESTATÍSTICAS E ATUALIZAR OS CARDS
-// ====================================================================
+// Calcula os números e atualiza os cards
 function atualizarCards(produtos) {
-    // Se a lista estiver vazia, encerra a função
-    if (produtos.length === 0)
-        return;
-    // --- 1. TOTAL DE PRODUTOS (Quantidade em número) ---
-    const totalProdutos = produtos.length;
-    // --- 2. MÉDIA DE PREÇO DOS PRODUTOS ---
-    // Utilizando o método reduce() para somar o preço de todos os produtos do array
-    const somaPrecos = produtos.reduce((acumulador, item) => {
-        return acumulador + Number(item.preco);
-    }, 0);
-    const mediaPreco = somaPrecos / totalProdutos;
-    // --- 3. PRODUTO COM MAIOR ESTOQUE ---
-    // Utilizando o método reduce() para comparar os estoques e retornar o produto com maior quantidade
-    const produtoMaiorEstoque = produtos.reduce((maior, item) => {
-        return Number(item.estoque) > Number(maior.estoque) ? item : maior;
-    }, produtos[0]);
-    // --- ATUALIZAÇÃO DO HTML (DOM) ---
-    // Card 1: Quantidade total de produtos
     const elTotal = document.getElementById('card-total-produtos');
-    if (elTotal) {
-        elTotal.innerText = totalProdutos.toString();
+    const elValor = document.getElementById('card-valor-estoque');
+    const elBaixo = document.getElementById('card-estoque-baixo');
+    if (produtos.length === 0) {
+        if (elTotal)
+            elTotal.textContent = '0';
+        if (elValor)
+            elValor.textContent = formatarMoeda(0);
+        if (elBaixo)
+            elBaixo.textContent = '0';
+        return;
     }
-    // Card 2: Média de preço formatada em Reais (R$)
-    const elMedia = document.getElementById('card-media-preco');
-    if (elMedia) {
-        elMedia.innerText = formatarMoeda(mediaPreco);
+    const valorTotal = produtos.reduce((total, produto) => {
+        return total + Number(produto.valor_estoque);
+    }, 0);
+    const produtosBaixos = produtos.filter((produto) => produto.estoque <= 10);
+    if (elTotal)
+        elTotal.textContent = produtos.length.toString();
+    if (elValor)
+        elValor.textContent = formatarMoeda(valorTotal);
+    if (elBaixo)
+        elBaixo.textContent = produtosBaixos.length.toString();
+}
+// Mostra um aviso sobre a situação do estoque
+function mostrarAlerta(produtos) {
+    const alerta = document.getElementById('alerta-estoque');
+    if (!alerta)
+        return;
+    if (produtos.length === 0) {
+        alerta.className = 'alert alert-secondary';
+        alerta.textContent = 'Nenhum produto cadastrado.';
+        return;
     }
-    // Card 3: Nome do produto e a quantidade em estoque
-    const elMaiorEstoque = document.getElementById('card-maior-estoque');
-    if (elMaiorEstoque) {
-        elMaiorEstoque.innerText = `${produtoMaiorEstoque.produto} (${produtoMaiorEstoque.estoque} un.)`;
+    const produtosBaixos = produtos.filter((produto) => produto.estoque <= 10);
+    if (produtosBaixos.length === 0) {
+        alerta.className = 'alert alert-success';
+        alerta.textContent = 'Todos os produtos estão com estoque normal.';
+    }
+    else {
+        alerta.className = 'alert alert-warning';
+        alerta.textContent = `${produtosBaixos.length} produto(s) com estoque baixo.`;
     }
 }
-// ====================================================================
-// PASSO 3: FUNÇÃO PARA PREENCHER A TABELA DE PRODUTOS NO HTML
-// ====================================================================
+// Preenche a tabela com os produtos
 function exibirTabela(produtos) {
     const tbody = document.getElementById('tabela-produtos-body');
     if (!tbody)
         return;
-    // Limpa a tabela para não duplicar linhas
     tbody.innerHTML = '';
-    // Se não houver produtos, exibe uma mensagem na tabela
     if (produtos.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5">Nenhum produto cadastrado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Nenhum produto cadastrado.</td></tr>';
         return;
     }
-    // Cria uma linha <tr> para cada produto recebido
-    produtos.forEach((item) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>#${item.produto_id}</td>
-            <td><strong>${item.produto}</strong></td>
-            <td>${item.categoria}</td>
-            <td>${formatarMoeda(Number(item.preco))}</td>
-            <td>${item.estoque} un.</td>
+    produtos.forEach((produto) => {
+        const estoqueBaixo = produto.estoque <= 10;
+        const situacao = estoqueBaixo ? 'Estoque baixo' : 'Estoque normal';
+        const classeSituacao = estoqueBaixo ? 'text-danger' : 'text-success';
+        const linha = document.createElement('tr');
+        linha.innerHTML = `
+            <td>#${produto.produto_id}</td>
+            <td><strong>${produto.produto}</strong></td>
+            <td>${produto.categoria}</td>
+            <td>${produto.subcategoria}</td>
+            <td>${formatarMoeda(Number(produto.preco))}</td>
+            <td>${produto.estoque} un.</td>
+            <td class="${classeSituacao}"><strong>${situacao}</strong></td>
         `;
-        tbody.appendChild(tr);
+        tbody.appendChild(linha);
     });
 }
-// ====================================================================
-// FUNÇÃO AUXILIAR: FORMATAR NÚMERO PARA MOEDA (R$)
-// ====================================================================
 function formatarMoeda(valor) {
     return valor.toLocaleString('pt-BR', {
         style: 'currency',
         currency: 'BRL'
     });
 }
-// ====================================================================
-// EVENTO: EXECUTA O CÓDIGO ASSIM QUE O HTML TERMINAR DE CARREGAR
-// ====================================================================
 document.addEventListener('DOMContentLoaded', () => {
     carregarDashboard();
 });

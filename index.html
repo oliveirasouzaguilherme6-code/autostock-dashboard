@@ -3,73 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Produtos - Aula Prática</title>
-    
-    <!-- Fonte Google Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Estilos CSS -->
+    <title>AutoStock - Controle de Estoque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="src/css/style.css">
 </head>
 <body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">AutoStock</span>
+            <span class="navbar-text text-light">Controle de peças automotivas</span>
+        </div>
+    </nav>
 
-    <div class="container">
-        
-        <!-- Cabeçalho Principal -->
-        <header>
-            <h1>Dashboard de Produtos</h1>
-            <p>Demonstração simplificada de integração API PHP + TypeScript</p>
-        </header>
-
-        <!-- Grid com os 3 Cards de Resumo -->
-        <div class="cards-grid">
-            
-            <!-- Card 1: Quantidade Total de Produtos -->
-            <div class="card card-total">
-                <div class="card-label">Quantidade de Produtos</div>
-                <div id="card-total-produtos" class="card-value">Carregando...</div>
-            </div>
-
-            <!-- Card 2: Média de Preço dos Produtos -->
-            <div class="card card-media">
-                <div class="card-label">Média de Preço</div>
-                <div id="card-media-preco" class="card-value">Carregando...</div>
-            </div>
-
-            <!-- Card 3: Produto com Maior Estoque -->
-            <div class="card card-estoque">
-                <div class="card-label">Maior Estoque</div>
-                <div id="card-maior-estoque" class="card-value">Carregando...</div>
-            </div>
-
+    <main class="container py-4">
+        <div class="mb-4">
+            <h1 class="titulo-pagina">Dashboard de Estoque</h1>
+            <p class="text-secondary">Acompanhe os produtos e os valores armazenados.</p>
         </div>
 
-        <!-- Tabela de Lista Completa de Produtos -->
-        <div class="tabela-container">
-            <h2 class="tabela-titulo">Lista de Produtos</h2>
+        <section class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card card-resumo h-100">
+                    <div class="card-body">
+                        <p class="card-label">Produtos cadastrados</p>
+                        <h2 id="card-total-produtos" class="card-numero text-primary">Carregando...</h2>
+                    </div>
+                </div>
+            </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Produto</th>
-                        <th>Categoria</th>
-                        <th>Preço</th>
-                        <th>Estoque</th>
-                    </tr>
-                </thead>
-                <tbody id="tabela-produtos-body">
-                    <!-- Linhas preenchidas dinamicamente via TypeScript -->
-                </tbody>
-            </table>
+            <div class="col-md-4">
+                <div class="card card-resumo h-100">
+                    <div class="card-body">
+                        <p class="card-label">Valor total do estoque</p>
+                        <h2 id="card-valor-estoque" class="card-numero text-success">Carregando...</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-resumo h-100">
+                    <div class="card-body">
+                        <p class="card-label">Produtos com estoque baixo</p>
+                        <h2 id="card-estoque-baixo" class="card-numero text-warning">Carregando...</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="alerta-estoque" class="alert alert-secondary" role="alert">
+            Carregando informações do estoque...
         </div>
 
-    </div>
+        <section class="card card-tabela">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Produtos cadastrados</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Subcategoria</th>
+                                <th>Preço</th>
+                                <th>Estoque</th>
+                                <th>Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-produtos-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
 
-    <!-- Script JavaScript compilado do TypeScript -->
+    <footer class="text-center text-secondary py-4">AutoStock - Projeto acadêmico</footer>
     <script src="dist/app.js"></script>
-
 </body>
 </html>
