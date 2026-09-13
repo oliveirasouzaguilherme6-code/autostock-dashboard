@@ -1,0 +1,8 @@
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(database|docs|src|scripts|node_modules|includes|tmp|[.][^/]+)(/|$) - [F,L]
+</IfModule>
+<FilesMatch "(?i)^(.*[.]md|package(-lock)?[.]json|tsconfig[.]json|.*[.]sql|.*[.]log|[.].*)$">
+    Require all denied
+</FilesMatch>

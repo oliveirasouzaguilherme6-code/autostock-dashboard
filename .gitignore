@@ -1,1 +1,15 @@
 node_modules/
+tmp/
+.local-test/
+*.log
+database/banco_completo.sql
+/AGENTS.md
+/.codex/
+/.agents/
+/.vscode/
+/.env
+/.env.*
+*.zip
+*.sql.gz
+*.bak
+*.tmp

@@ -1,40 +1,69 @@
-# AutoStock
+# Genilson - Parts
 
-Dashboard simples para acompanhar o estoque de peças automotivas. O projeto usa MariaDB, PHP, TypeScript e Bootstrap.
+Projeto acadêmico de catálogo de peças automotivas, extensão da Genilson Pinturas. O cliente consulta a peça e continua o atendimento pelo WhatsApp. Não há carrinho, checkout ou registro de vendas.
 
-## Funcionalidades
+## Recursos
 
-- quantidade de produtos cadastrados;
-- valor total do estoque;
-- aviso de produtos com estoque baixo;
-- cadastro, edição e exclusão lógica de produtos;
-- alteração de preço e quantidade;
-- envio de fotos JPG, PNG ou WEBP de até 2 MB;
-- página separada para cadastro e página para visualizar as peças;
-- registro simples de venda de uma unidade;
-- dashboard com peças cadastradas, estoque, vendas e valor total;
-- tabela com categoria, subcategoria, preço e estoque;
-- View, CTE e Trigger no MariaDB.
+- Catálogo com busca, detalhes e fotos das peças.
+- Portal empresa com sessão PHP e senha protegida por hash.
+- CRUDs de produtos, categorias e subcategorias, com validação e exclusão lógica.
+- Dashboard com quatro indicadores, filtros e cálculos de arrays em TypeScript.
+- API com PDO e chamada de procedure; SQL com view, function, CTEs e três triggers.
 
-## Como executar
+Tecnologias: PHP puro, PDO, MariaDB, Bootstrap 5, CSS e TypeScript com `strict: true`. O Bootstrap está no projeto; o layout não depende de CDN.
 
-1. Inicie Apache e MySQL no XAMPP.
-2. Importe `projeto3bimestre2026.sql.gz` no banco `projeto3bimestre2026`.
-3. Execute `database/sprint1.sql` no DBeaver ou phpMyAdmin.
-4. Execute `npm install` e `npm run build` na pasta do projeto.
-5. Acesse `http://localhost/projeto3b/`.
+## Executar no XAMPP
+
+1. Coloque o projeto em `C:/xampp/htdocs/projeto3b` e inicie Apache e MySQL.
+2. Em um banco novo, execute os scripts na ordem de [database/README.md](database/README.md). O GitHub contém a estrutura SQL, sem os dados e a conta do administrador da instalação local.
+3. Confira a conexão em `includes/conexao.php`: host `127.0.0.1`, porta `3306`, banco `projeto3bimestre2026`, usuário `root` e senha vazia no XAMPP padrão.
+4. Crie o primeiro administrador pelo terminal:
+
+```powershell
+C:\xampp\php\php.exe scripts\criar-admin.php
+```
+
+Guarde o acesso mostrado pelo comando. Se já existir administrador, ele não altera a senha. Cadastre categorias, subcategorias e produtos pelo painel.
+
+- Site: [localhost/projeto3b](http://localhost/projeto3b/)
+- Portal empresa: [localhost/projeto3b/login](http://localhost/projeto3b/login/)
+- Dashboard: [localhost/projeto3b/dashboard](http://localhost/projeto3b/dashboard/)
+
+Esses endereços são locais, não uma hospedagem pública. Para restaurar os dados da instalação original, use a cópia privada `database/banco_completo.sql` em banco vazio; ela não está no GitHub. Não importe essa cópia sobre um banco preenchido.
+
+## Compilar o TypeScript
+
+Com Node.js e npm instalados:
+
+```bash
+npm install
+npm run build
+```
+
+Edite `src/`; o navegador executa `dist/`. `npm run check` verifica os tipos sem gerar arquivos.
 
 ## Estrutura
 
-- `api.php`: consulta a View e devolve JSON;
-- `index.html`: dashboard com os números;
-- `cadastro.html`: formulário de cadastro;
-- `produtos.html`: listagem, edição, venda e exclusão;
-- `database/sprint1.sql`: alterações da Sprint 1;
-- `src/dashboard.ts`: cálculos e atualização dos números;
-- `src/cadastro.ts`: envio do formulário de cadastro;
-- `src/produtos.ts`: listagem, edição, venda e exclusão;
-- `src/types.ts`: tipo dos dados da API;
-- `src/css/style.css`: estilos do projeto;
-- `dist/`: arquivos JavaScript compilados.
-- `uploads/`: fotos enviadas pelo cadastro.
+| Pasta | Uso |
+|---|---|
+| `pages/` | Catálogo, detalhes, empresa e contato |
+| `login/` | Entrada e saída da sessão |
+| `admin/` | Três CRUDs |
+| `dashboard/` | Painel de estoque |
+| `api/` | Consultas JSON protegidas por login |
+| `includes/` | Conexão, autenticação, funções e templates |
+| `assets/` | Estilos, Bootstrap e imagens da empresa |
+| `uploads/` | Fotos vinculadas aos produtos |
+| `src/` e `dist/` | TypeScript e JavaScript compilado |
+| `database/` | Estrutura SQL, recursos e consultas de teste |
+| `scripts/` | Criação do primeiro administrador |
+| `docs/` | Rubricas, testes e roteiro de apresentação |
+
+O banner aparece no início, a fachada na página Empresa e a logo adaptada nos cabeçalhos. A logo original e a licença do Bootstrap foram preservadas. O formulário de contato apenas prepara uma mensagem para confirmação no WhatsApp: não envia e-mail nem salva contatos.
+
+## Apresentação
+
+- [Checklist das rubricas](docs/CHECKLIST-RUBRICAS.md)
+- [Roteiro de estudo](docs/ROTEIRO-ESTUDO.md)
+- [Guia de entrega](docs/ENTREGA-FINAL.md)
+- [Testes realizados](docs/VALIDACAO.md)
